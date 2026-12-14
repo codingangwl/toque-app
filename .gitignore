@@ -23,3 +23,10 @@ dist-ssr
 *.sln
 *.sw?
 .vercel
+
+# Pilot data exported from the app (CSV, JSON backups). Real review data never goes in the repo.
+toque-piloto-*.csv
+toque-copia-*.json
+*.pilot.json
+/exports/
+/pilot-data/
