@@ -26,16 +26,24 @@ function toRating(value) {
   return Number.isFinite(n) && n >= 1 && n <= 5 ? n : null;
 }
 
+/**
+ * Runs the detector and decides which queue a review belongs to. Used by demo and pilot reviews alike.
+ * @returns {{ flagged: boolean, motivos: string[], accion: 'reportar' | 'responder' | null }}
+ */
+export function classifyReview(text, rating) {
+  const analysis = analyzeReview(text, { rating, ownDomains: BUSINESS.ownDomains });
+  let accion = null;
+  if (analysis.flagged) accion = 'reportar';
+  else if (rating !== null && rating <= REPLY_MAX_RATING) accion = 'responder';
+  return { ...analysis, accion };
+}
+
 function prepareReview(raw) {
   const text = typeof raw.text === 'string' ? raw.text : '';
   const author = typeof raw.author === 'string' && raw.author.trim() ? raw.author : 'Anónimo';
   const date = typeof raw.date === 'string' ? raw.date : '';
   const rating = toRating(raw.rating);
-  const analysis = analyzeReview(text, { rating, ownDomains: BUSINESS.ownDomains });
-
-  let accion = null;
-  if (analysis.flagged) accion = 'reportar';
-  else if (rating !== null && rating <= REPLY_MAX_RATING) accion = 'responder';
+  const { accion, ...analysis } = classifyReview(text, rating);
 
   const hasId = raw.id !== undefined && raw.id !== null && raw.id !== '';
   return {
