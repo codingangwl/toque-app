@@ -1,6 +1,6 @@
 import './style.css';
 import { loadReviews, isPending } from './reviews.js';
-import { getRecord, setRecord, isPersistent, STORAGE_KEY } from './storage.js';
+import { getRecord, setRecord, runMigrations, storageHealth, KEYS } from './storage.js';
 import {
   renderSummary, renderList, renderFilters, renderMessage, renderNotices, showToast, STATUS_LABELS,
 } from './ui.js';
@@ -42,7 +42,7 @@ function buildNotices() {
   } else if (!navigator.onLine) {
     notices.push({ type: 'warn', text: 'Sin conexión: estás viendo la última copia guardada.' });
   }
-  if (!isPersistent()) {
+  if (!storageHealth().persistent) {
     notices.push({ type: 'warn', text: 'Este navegador no permite guardar datos: lo que marques se perderá al cerrar la página.' });
   }
   return notices;
@@ -103,9 +103,10 @@ window.addEventListener('online', () => (state.error ? load() : render()));
 window.addEventListener('offline', render);
 // Another open tab marked a review.
 window.addEventListener('storage', (e) => {
-  if (e.key === STORAGE_KEY || e.key === null) render();
+  if (e.key === KEYS.demo || e.key === null) render();
 });
 
+runMigrations();
 load();
 
 let reloadingForUpdate = false;
