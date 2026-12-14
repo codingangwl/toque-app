@@ -20,6 +20,6 @@ export const isStandalone = ({ displayModeStandalone = false, navigatorStandalon
 /**
  * On iOS, a Safari tab and the installed app keep SEPARATE storage, and Safari may erase a tab's
  * data after 7 days without visits. So on iOS, reviews are only entered in the installed app.
- * Android and desktop are never blocked. `override` is the testing escape hatch (?navegador=1).
+ * Android and desktop are never blocked. There are no exceptions.
  */
-export const isEntryBlocked = ({ ios, standalone, override = false }) => ios && !standalone && !override;
+export const isEntryBlocked = ({ ios, standalone }) => ios && !standalone;

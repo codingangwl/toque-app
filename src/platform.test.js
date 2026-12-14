@@ -33,5 +33,4 @@ test('entry is blocked only on iOS outside the installed app', () => {
   assert.equal(isEntryBlocked({ ios: true, standalone: false }), true);
   assert.equal(isEntryBlocked({ ios: true, standalone: true }), false);
   assert.equal(isEntryBlocked({ ios: false, standalone: false }), false, 'Android / desktop tab');
-  assert.equal(isEntryBlocked({ ios: true, standalone: false, override: true }), false, 'testing override');
 });

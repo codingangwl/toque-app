@@ -35,18 +35,7 @@ const BLOCKED_EMPTY_MESSAGES = {
   todas: 'Cuando abras Toque desde el ícono, aquí aparecerán tus reseñas.',
 };
 const INSTALL_FIRST =
-  'Instala Toque primero (Compartir → Añadir a pantalla de inicio) y abre la app desde el ícono antes de agregar reseñas.';
-
-// Testing escape hatch: opening the page with ?navegador=1 allows entry in an iOS Safari tab for
-// the rest of that tab's session. Not linked anywhere in the app; see CLAUDE.md.
-function browserOverride() {
-  try {
-    if (new URLSearchParams(window.location.search).get('navegador') === '1') sessionStorage.setItem('toque:navegador', '1');
-    return sessionStorage.getItem('toque:navegador') === '1';
-  } catch {
-    return false;
-  }
-}
+  'Instala Toque primero (Compartir → Agregar a inicio) y abre la app desde el ícono antes de agregar reseñas.';
 
 // Decided once at startup: a Safari tab and the installed app are separate contexts on iOS.
 const entryBlocked = isEntryBlocked({
@@ -55,7 +44,6 @@ const entryBlocked = isEntryBlocked({
     displayModeStandalone: window.matchMedia?.('(display-mode: standalone)').matches ?? false,
     navigatorStandalone: navigator.standalone,
   }),
-  override: browserOverride(),
 });
 
 runMigrations();
