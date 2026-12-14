@@ -10,29 +10,100 @@
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
+[hidden] { display: none !important; }
 
+html { -webkit-text-size-adjust: 100%; }
 body {
   background: var(--bg-deep);
   color: var(--crema);
   font-family: 'Sora', sans-serif;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.wrap { max-width: 720px; margin: 0 auto; padding: 0 20px 60px; }
+/* Safe areas: on an iPhone opened from the home screen the page runs under the status bar and
+   the home indicator (viewport-fit=cover + black-translucent in index.html). */
+.wrap {
+  max-width: 720px; margin: 0 auto;
+  padding: env(safe-area-inset-top, 0px) max(20px, env(safe-area-inset-right, 0px))
+    calc(60px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
+}
 
 /* Topbar */
 .topbar {
   display: flex; align-items: baseline; justify-content: space-between;
-  padding: 28px 0 20px;
+  padding: 28px 0 14px;
 }
 .logo { font-family: 'Fraunces', serif; font-size: 26px; font-weight: 600; }
 .logo span { color: var(--oro); }
 .subtitulo { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted); }
 
-.explicacion { 
+.explicacion {
   font-size: 13.5px; color: var(--muted);
   line-height: 1.5;
-  max-width: 520px; margin-bottom: 40px;
+  max-width: 520px; margin-bottom: 28px;
 }
+
+/* Pilot notice and mode switch */
+.aviso-piloto {
+  font-size: 12.5px; color: var(--oro); line-height: 1.4;
+  border: 1px dashed rgba(244, 167, 48, 0.5); border-radius: 10px; padding: 8px 12px; margin-bottom: 16px;
+}
+.modo {
+  display: inline-flex; padding: 4px; margin-bottom: 18px;
+  background: var(--bg-panel); border: 1px solid var(--line); border-radius: 100px;
+}
+.modo-btn {
+  background: transparent; color: var(--muted); border: none; border-radius: 100px;
+  padding: 8px 16px; font: 600 13px 'Sora', sans-serif; cursor: pointer;
+}
+.modo-btn[aria-pressed="true"] { background: var(--crema); color: var(--bg-deep); }
+
+/* Collapsible panels: review form and "Tus datos" */
+.panel {
+  background: var(--bg-panel); border: 1px solid var(--line); border-radius: 16px;
+  margin-bottom: 24px;
+}
+.panel.editando { border-color: var(--oro); }
+.panel > summary {
+  cursor: pointer; padding: 16px 20px; font-weight: 700; font-size: 15px;
+  list-style: none; display: flex; justify-content: space-between; align-items: center;
+}
+.panel > summary::-webkit-details-marker { display: none; }
+.panel > summary::after { content: '+'; color: var(--oro); font-size: 20px; line-height: 1; }
+.panel[open] > summary::after { content: '–'; }
+#panel-datos { margin-top: 32px; }
+.panel-cuerpo, .formulario { padding: 0 20px 20px; }
+.panel-cuerpo h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin: 22px 0 8px; }
+
+/* Form */
+.campo-grupo { border: none; margin-bottom: 16px; }
+.campo-grupo label, .campo-grupo legend { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.campo {
+  width: 100%; background: var(--bg-deep); color: var(--crema);
+  border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px;
+  /* 16px or more: below that, iPhone zooms in when the field gets focus. */
+  font: 400 16px 'Sora', sans-serif;
+}
+textarea.campo { resize: vertical; min-height: 96px; line-height: 1.45; }
+.campo:focus { outline: 2px solid var(--oro); outline-offset: 1px; border-color: transparent; }
+.campo[aria-invalid="true"] { border-color: var(--rosa); }
+input[type="date"].campo { min-height: 46px; color-scheme: dark; }
+.ayuda { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 6px; }
+.error-campo { font-size: 12.5px; color: var(--rosa); margin-top: 4px; }
+.error-campo:empty { display: none; }
+
+.opciones { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.opciones label { margin: 0; }
+.opciones input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.opciones span {
+  display: block; text-align: center; padding: 11px 0; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--line); font: 600 15px 'Sora', sans-serif; color: var(--crema);
+}
+.opciones input:checked + span { background: var(--oro); border-color: var(--oro); color: var(--bg-deep); }
+.opciones input:focus-visible + span { outline: 2px solid var(--oro); outline-offset: 2px; }
+.estrellas-opciones[aria-invalid="true"] .opciones span,
+.opciones input[aria-invalid="true"] + span { border-color: var(--rosa); }
+.acciones-form { display: flex; gap: 8px; }
 
 /* Resumen */
 .resumen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
@@ -75,6 +146,19 @@ body {
 .chip.estado { background: rgba(242, 239, 230, 0.12); color: var(--crema); }
 .chip.responder { background: rgba(244, 167, 48, 0.18); color: var(--oro); }
 .chip.editada { background: transparent; border: 1px dashed var(--oro); color: var(--oro); }
+.chip.opinion { background: rgba(242, 239, 230, 0.12); color: var(--crema); }
+.chip.opinion.useful { background: rgba(244, 167, 48, 0.18); color: var(--oro); }
+.texto.sin-texto { color: var(--muted); font-style: italic; font-size: 13px; }
+
+/* Pilot feedback on each card */
+.feedback { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.feedback-pregunta { display: block; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.feedback-fila { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.nota { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.45; white-space: pre-wrap; }
+.nota-form { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.nota-form textarea.campo { min-height: 64px; }
+.nota-botones { display: flex; gap: 14px; align-items: center; }
+.herramientas { display: flex; gap: 18px; margin-top: 10px; }
 
 .acciones { display: flex; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
 .btn {
@@ -86,7 +170,19 @@ body {
 .por-responder .btn.principal { background: var(--oro); border-color: var(--oro); color: var(--bg-deep); }
 .btn.enlace { border-color: transparent; color: var(--muted); padding-left: 0; padding-right: 0; text-decoration: underline; }
 .btn.enlace:hover { color: var(--crema); border-color: transparent; }
-.btn:focus-visible, .filtro:focus-visible, .toast-accion:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
+.btn.peligro { border-color: var(--rosa); color: var(--rosa); }
+.btn.peligro:hover { background: rgba(232, 68, 122, 0.12); }
+.btn:focus-visible, .filtro:focus-visible, .toast-accion:focus-visible, .modo-btn:focus-visible,
+.panel > summary:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
+
+/* "Tus datos" panel */
+.botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.check { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+.check input { width: 20px; height: 20px; accent-color: var(--oro); }
+.datos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.dato { background: var(--bg-deep); border: 1px solid var(--line); border-radius: 12px; padding: 12px 10px; text-align: center; }
+.dato dt { font-size: 11.5px; color: var(--muted); }
+.dato dd { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 700; color: var(--oro); margin-top: 4px; }
 
 /* Avisos */
 .avisos { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
@@ -121,4 +217,14 @@ body {
 @media (max-width: 480px) {
   .stat-num { font-size: 28px; }
   .acciones { flex-direction: column; }
+  .datos-grid { grid-template-columns: repeat(2, 1fr); }
+  .modo { display: flex; }
+  .modo-btn { flex: 1; }
+  .acciones-form .btn { flex: 1; }
+}
+
+/* Comfortable touch targets on phones */
+@media (pointer: coarse) {
+  .btn, .filtro, .modo-btn { min-height: 44px; }
+  .btn.enlace { min-height: 36px; }
 }

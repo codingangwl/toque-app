@@ -24,6 +24,14 @@ const ACTIONS = {
   ],
 };
 
+const VERDICT_LABELS = {
+  useful: 'Tu opinión: alerta útil',
+  false_alarm: 'Tu opinión: falsa alarma',
+  missed: 'Tu opinión: debió alertar',
+};
+
+const MAX_NOTE_LENGTH = 500;
+
 const EMPTY_MESSAGES = {
   todas: 'Todavía no hay reseñas.',
   reportar: 'Ninguna reseña necesita ser reportada.',
@@ -40,7 +48,7 @@ export function el(tag, className, text) {
   return node;
 }
 
-function button(className, label, onClick) {
+export function button(className, label, onClick) {
   const node = el('button', className, label);
   node.type = 'button';
   node.addEventListener('click', onClick);
@@ -63,7 +71,65 @@ function formatDate(value) {
   return Number.isNaN(date.getTime()) ? value : dateFormat.format(date);
 }
 
-function createCard(review, onAction) {
+// Inline editor for the optional note that goes with the owner's feedback.
+function createNoteEditor(review, handlers) {
+  const form = el('form', 'nota-form');
+  const id = `nota-${review.id}`;
+  const label = el('label', 'ayuda', 'Nota (opcional): ¿por qué? Ej.: "era un chiste entre clientes".');
+  label.htmlFor = id;
+  const input = el('textarea', 'campo');
+  input.id = id;
+  input.rows = 2;
+  input.maxLength = MAX_NOTE_LENGTH;
+  input.value = review.feedbackNote ?? '';
+  const save = el('button', 'btn principal', 'Guardar nota');
+  save.type = 'submit';
+  const buttons = el('div', 'nota-botones');
+  buttons.append(save, button('btn enlace', 'Ahora no', () => handlers.onFeedbackNote(review, null)));
+  form.append(label, input, buttons);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    handlers.onFeedbackNote(review, input.value);
+  });
+  // Wait until the card is in the page before focusing.
+  requestAnimationFrame(() => input.focus({ preventScroll: true }));
+  return form;
+}
+
+// Pilot only: "was this alert right?" for flagged reviews, "should it have been flagged?" for the rest.
+function createFeedback(review, handlers) {
+  const box = el('div', 'feedback');
+
+  if (review.feedback) {
+    const row = el('div', 'feedback-fila');
+    row.append(el('span', `chip opinion ${review.feedback}`, VERDICT_LABELS[review.feedback]));
+    row.append(button('btn enlace', review.flagged ? 'Cambiar' : 'Quitar', () => handlers.onFeedback(review, null)));
+    if (!review.noteOpen) {
+      row.append(button('btn enlace', review.feedbackNote ? 'Editar nota' : 'Agregar nota', () => handlers.onOpenNote(review)));
+    }
+    box.append(row);
+    if (review.feedbackNote && !review.noteOpen) box.append(el('p', 'nota', review.feedbackNote));
+    if (review.noteOpen) box.append(createNoteEditor(review, handlers));
+    return box;
+  }
+
+  if (review.flagged) {
+    box.append(el('span', 'feedback-pregunta', '¿Esta alerta fue útil?'));
+    const row = el('div', 'feedback-fila');
+    row.append(
+      button('btn', 'Útil', () => handlers.onFeedback(review, 'useful')),
+      button('btn', 'Falsa alarma', () => handlers.onFeedback(review, 'false_alarm'))
+    );
+    box.append(row);
+  } else {
+    const missed = button('btn enlace', 'Debió alertar', () => handlers.onFeedback(review, 'missed'));
+    missed.title = 'Toque no la marcó, pero es ofensiva, discriminatoria o spam';
+    box.append(missed);
+  }
+  return box;
+}
+
+function createCard(review, handlers) {
   const classes = { reportar: 'tarjeta alertada', responder: 'tarjeta por-responder' };
   const card = el('article', classes[review.accion] ?? 'tarjeta');
 
@@ -76,23 +142,40 @@ function createCard(review, onAction) {
   footer.append(date);
   review.motivos.forEach((m) => footer.append(el('span', 'chip', LABELS[m] ?? m)));
   if (review.accion === 'responder') footer.append(el('span', 'chip responder', 'Conviene responder'));
+  if (review.accion === 'reportar' && !review.flagged && review.feedback === 'missed') {
+    footer.append(el('span', 'chip', 'Marcada por ti'));
+  }
   if (review.accion && review.editada) footer.append(el('span', 'chip editada', 'Editada después de tu revisión'));
   if (review.estado !== 'pendiente') {
     footer.append(el('span', 'chip estado', STATUS_LABELS[review.estado] ?? review.estado));
   }
 
-  card.append(header, el('p', 'texto', review.text), footer);
+  card.append(header);
+  if (review.text) card.append(el('p', 'texto', review.text));
+  else card.append(el('p', 'texto sin-texto', 'Sin texto, solo calificación.'));
+  card.append(footer);
+
+  if (review.pilot) card.append(createFeedback(review, handlers));
 
   if (isPending(review)) {
     const actions = el('div', 'acciones');
     ACTIONS[review.accion].forEach(({ estado, label, primary }) => {
-      actions.append(button(primary ? 'btn principal' : 'btn', label, () => onAction(review, estado)));
+      actions.append(button(primary ? 'btn principal' : 'btn', label, () => handlers.onAction(review, estado)));
     });
     card.append(actions);
   } else if (review.estado !== 'pendiente') {
     const actions = el('div', 'acciones');
-    actions.append(button('btn enlace', 'Volver a pendiente', () => onAction(review, 'pendiente')));
+    actions.append(button('btn enlace', 'Volver a pendiente', () => handlers.onAction(review, 'pendiente')));
     card.append(actions);
+  }
+
+  if (review.pilot) {
+    const tools = el('div', 'herramientas');
+    tools.append(
+      button('btn enlace', 'Editar', () => handlers.onEdit(review)),
+      button('btn enlace', 'Borrar', () => handlers.onDelete(review))
+    );
+    card.append(tools);
   }
 
   return card;
@@ -132,12 +215,18 @@ export function renderMessage(container, text) {
   container.replaceChildren(el('p', 'vacio', text));
 }
 
-export function renderList(container, reviews, filter, onAction) {
+/**
+ * @param handlers { onAction, onFeedback, onFeedbackNote, onOpenNote, onEdit, onDelete }
+ *   Only onAction is used by demo reviews; the rest only appear on pilot reviews.
+ * @param emptyMessages optional overrides for EMPTY_MESSAGES
+ */
+export function renderList(container, reviews, filter, handlers, emptyMessages = {}) {
   if (reviews.length === 0) {
-    renderMessage(container, EMPTY_MESSAGES[filter] ?? EMPTY_MESSAGES.todas);
+    const messages = { ...EMPTY_MESSAGES, ...emptyMessages };
+    renderMessage(container, messages[filter] ?? messages.todas);
     return;
   }
-  container.replaceChildren(...reviews.map((r) => createCard(r, onAction)));
+  container.replaceChildren(...reviews.map((r) => createCard(r, handlers)));
 }
 
 /** @param {{ type: 'error' | 'warn' | 'info', text: string, action?: { label: string, onClick: () => void } }[]} notices */
