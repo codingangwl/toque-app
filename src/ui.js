@@ -171,10 +171,9 @@ function createCard(review, handlers) {
 
   if (review.pilot) {
     const tools = el('div', 'herramientas');
-    tools.append(
-      button('btn enlace', 'Editar', () => handlers.onEdit(review)),
-      button('btn enlace', 'Borrar', () => handlers.onDelete(review))
-    );
+    // No "Editar" while entry is blocked (iOS outside the installed app): the form is hidden.
+    if (review.editable !== false) tools.append(button('btn enlace', 'Editar', () => handlers.onEdit(review)));
+    tools.append(button('btn enlace', 'Borrar', () => handlers.onDelete(review)));
     card.append(tools);
   }
 
@@ -229,7 +228,7 @@ export function renderList(container, reviews, filter, handlers, emptyMessages =
   container.replaceChildren(...reviews.map((r) => createCard(r, handlers)));
 }
 
-/** @param {{ type: 'error' | 'warn' | 'info', text: string, action?: { label: string, onClick: () => void } }[]} notices */
+/** @param {{ type: 'error' | 'warn' | 'info' | 'instalar', text: string, action?: { label: string, onClick: () => void } }[]} notices */
 export function renderNotices(container, notices) {
   container.replaceChildren(
     ...notices.map(({ type, text, action }) => {

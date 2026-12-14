@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   validateReviewInput, createPilotReview, updatePilotReview, setPilotStatus, setPilotFeedback, toCardModel,
-  feedbackStats, median, formatDuration, localDay, newReviewId,
+  feedbackStats, median, formatDuration, localDay, newReviewId, lastBackupText,
 } from './pilot.js';
 
 // All texts are invented. Never put real reviews here (see CLAUDE.md).
@@ -125,4 +125,11 @@ test('formatDuration', () => {
 test('localDay uses the local calendar day and ids look right', () => {
   assert.match(localDay(new Date(2026, 0, 5, 23, 59)), /^2026-01-05$/);
   assert.match(newReviewId(T0, () => 0.5), /^p-[a-z0-9]+-[a-z0-9]{4}$/);
+});
+
+test('lastBackupText', () => {
+  const format = (date) => date.toISOString().slice(0, 10);
+  assert.equal(lastBackupText(null, format), 'Sin copias todavía');
+  assert.equal(lastBackupText('no es fecha', format), 'Sin copias todavía');
+  assert.equal(lastBackupText('2026-12-13T15:00:00.000Z', format), 'Última copia: 2026-12-13');
 });

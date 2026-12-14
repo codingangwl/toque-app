@@ -1,7 +1,7 @@
 // DOM code for the pilot: the review form and the "Tus datos" panel. It only reads and writes
 // the page; deciding what to do with the data is main.js's job (it passes in the callbacks).
 import { el } from './ui.js';
-import { localDay, formatDuration } from './pilot.js';
+import { localDay, formatDuration, lastBackupText } from './pilot.js';
 
 const FIELDS = ['author', 'rating', 'text', 'date'];
 
@@ -104,10 +104,16 @@ export function initDataPanel(panel, callbacks) {
 }
 
 const percent = (ratio) => (ratio === null ? '–' : `${Math.round(ratio * 100)} %`);
-const dateTimeFormat = new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+const dateTimeFormat = new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+/** "Última copia: ..." / "Sin copias todavía" in the title of the data panel (visible even when closed). */
+export function renderLastBackup(node, lastBackupAt, overdue) {
+  node.textContent = lastBackupText(lastBackupAt, (date) => dateTimeFormat.format(date));
+  node.classList.toggle('vieja', overdue);
+}
 
 /** The pilot's numbers, as a quick check during the pilot. The CSV is the source for the real analysis. */
-export function renderPilotStats(container, stats, lastBackupAt) {
+export function renderPilotStats(container, stats) {
   const items = [
     ['Reseñas', stats.total],
     ['Alertas', stats.flagged],
@@ -123,8 +129,5 @@ export function renderPilotStats(container, stats, lastBackupAt) {
     item.append(el('dt', null, label), el('dd', null, String(value)));
     grid.append(item);
   }
-  const backup = lastBackupAt
-    ? `Última copia: ${dateTimeFormat.format(new Date(lastBackupAt))}.`
-    : 'Todavía no has descargado una copia.';
-  container.replaceChildren(grid, el('p', 'ayuda', backup));
+  container.replaceChildren(grid);
 }

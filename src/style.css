@@ -96,6 +96,10 @@ body {
 .panel > summary::after { content: '+'; color: var(--oro); font-size: 20px; line-height: 1; }
 .panel[open] > summary::after { content: '–'; }
 #panel-datos { margin-top: 32px; }
+.summary-titulo { display: flex; flex-direction: column; gap: 2px; }
+.ultima-copia { font-size: 12px; font-weight: 500; color: var(--muted); }
+.ultima-copia.vieja { color: var(--oro); }
+.aviso.instalar { border-color: var(--oro); background: var(--bg-panel-2); font-weight: 600; }
 .panel-cuerpo, .formulario { padding: 0 20px 20px; }
 .panel-cuerpo h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin: 22px 0 8px; }
 

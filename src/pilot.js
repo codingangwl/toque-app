@@ -152,6 +152,17 @@ export function feedbackStats(reviews) {
   };
 }
 
+/**
+ * "Última copia: 13 dic, 9:30 p. m." or "Sin copias todavía".
+ * @param {string | null} lastBackupAt ISO date from settings
+ * @param {(date: Date) => string} formatDate injected so tests don't depend on the locale
+ */
+export function lastBackupText(lastBackupAt, formatDate) {
+  const date = lastBackupAt ? new Date(lastBackupAt) : null;
+  if (!date || Number.isNaN(date.getTime())) return 'Sin copias todavía';
+  return `Última copia: ${formatDate(date)}`;
+}
+
 /** 90_000 -> "2 min", 7_200_000 -> "2 h", 3 days -> "3 días". */
 export function formatDuration(ms) {
   if (ms === null || !Number.isFinite(ms)) return '–';

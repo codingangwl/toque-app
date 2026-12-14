@@ -7,7 +7,8 @@ import {
 import {
   renderSummary, renderList, renderFilters, renderMessage, renderNotices, showToast, STATUS_LABELS,
 } from './ui.js';
-import { initReviewForm, initDataPanel, renderPilotStats } from './pilot-ui.js';
+import { initReviewForm, initDataPanel, renderPilotStats, renderLastBackup } from './pilot-ui.js';
+import { isIOSDevice, isStandalone, isEntryBlocked } from './platform.js';
 import {
   validateReviewInput, createPilotReview, updatePilotReview, setPilotStatus, setPilotFeedback,
   setPilotFeedbackNote, toCardModel, feedbackStats, localDay,
@@ -30,6 +31,32 @@ const BACKUP_REMINDER_DAYS = 7;
 const PILOT_EMPTY_MESSAGES = {
   todas: 'Todavía no has agregado reseñas. Usa el formulario de arriba.',
 };
+const BLOCKED_EMPTY_MESSAGES = {
+  todas: 'Cuando abras Toque desde el ícono, aquí aparecerán tus reseñas.',
+};
+const INSTALL_FIRST =
+  'Instala Toque primero (Compartir → Añadir a pantalla de inicio) y abre la app desde el ícono antes de agregar reseñas.';
+
+// Testing escape hatch: opening the page with ?navegador=1 allows entry in an iOS Safari tab for
+// the rest of that tab's session. Not linked anywhere in the app; see CLAUDE.md.
+function browserOverride() {
+  try {
+    if (new URLSearchParams(window.location.search).get('navegador') === '1') sessionStorage.setItem('toque:navegador', '1');
+    return sessionStorage.getItem('toque:navegador') === '1';
+  } catch {
+    return false;
+  }
+}
+
+// Decided once at startup: a Safari tab and the installed app are separate contexts on iOS.
+const entryBlocked = isEntryBlocked({
+  ios: isIOSDevice(navigator),
+  standalone: isStandalone({
+    displayModeStandalone: window.matchMedia?.('(display-mode: standalone)').matches ?? false,
+    navigatorStandalone: navigator.standalone,
+  }),
+  override: browserOverride(),
+});
 
 runMigrations();
 const pilotOnLoad = loadPilot();
@@ -55,6 +82,8 @@ const noticesContainer = document.querySelector('#avisos');
 const toastContainer = document.querySelector('#toast');
 const modeContainer = document.querySelector('#modo');
 const statsContainer = document.querySelector('#estadisticas');
+const lastBackupNode = document.querySelector('#ultima-copia');
+const formPanel = document.querySelector('#panel-formulario');
 
 const toast = (text, undo) => showToast(toastContainer, text, undo && { label: 'Deshacer', onClick: undo });
 
@@ -76,7 +105,7 @@ function sortedPilot() {
 
 function currentList() {
   if (!isPilot()) return demoWithStatus();
-  return sortedPilot().map((r) => ({ ...toCardModel(r), noteOpen: r.id === state.noteOpenFor }));
+  return sortedPilot().map((r) => ({ ...toCardModel(r), noteOpen: r.id === state.noteOpenFor, editable: !entryBlocked }));
 }
 
 /** Text of the backup reminder, or null when no reminder is due. */
@@ -114,6 +143,7 @@ function buildNotices() {
   if (storage) notices.push(storage);
 
   if (isPilot()) {
+    if (entryBlocked) notices.push({ type: 'instalar', text: INSTALL_FIRST });
     if (state.droppedOnLoad > 0) {
       notices.push({ type: 'warn', text: `${state.droppedOnLoad} reseña(s) guardada(s) estaban dañadas y no se pudieron leer.` });
     }
@@ -146,6 +176,7 @@ function render() {
   document.querySelectorAll('[data-solo-modo]').forEach((node) => {
     node.hidden = node.dataset.soloModo !== state.settings.mode;
   });
+  if (entryBlocked) formPanel.hidden = true;
   modeContainer.querySelectorAll('[data-modo]').forEach((b) => {
     b.setAttribute('aria-pressed', String(b.dataset.modo === state.settings.mode));
   });
@@ -153,11 +184,17 @@ function render() {
   renderNotices(noticesContainer, buildNotices());
   renderSummary(summaryContainer, list, ready);
   renderFilters(filtersContainer, ready ? counts : {}, state.filter);
-  renderPilotStats(statsContainer, feedbackStats(state.pilot), state.settings.lastBackupAt);
+  renderPilotStats(statsContainer, feedbackStats(state.pilot));
+  renderLastBackup(lastBackupNode, state.settings.lastBackupAt, backupReminder() !== null);
 
   if (list.length === 0 && loading) renderMessage(listContainer, 'Cargando reseñas…');
   else if (list.length === 0 && state.error && !isPilot()) renderMessage(listContainer, 'No se pudieron cargar las reseñas.');
-  else renderList(listContainer, list.filter(FILTERS[state.filter]), state.filter, cardHandlers, isPilot() ? PILOT_EMPTY_MESSAGES : {});
+  else renderList(listContainer, list.filter(FILTERS[state.filter]), state.filter, cardHandlers, emptyMessages());
+}
+
+function emptyMessages() {
+  if (!isPilot()) return {};
+  return entryBlocked ? BLOCKED_EMPTY_MESSAGES : PILOT_EMPTY_MESSAGES;
 }
 
 // ---- Pilot data changes ----
@@ -195,6 +232,7 @@ function savedMessage(review) {
 
 const form = initReviewForm(document.querySelector('#form-resena'), {
   onSubmit(input, editingId) {
+    if (entryBlocked) return; // the form is hidden, but never save from an iOS tab
     const result = validateReviewInput(input);
     if (!result.ok) {
       form.showErrors(result.errors);
@@ -247,6 +285,7 @@ const cardHandlers = {
     else changePilotReview(review.id, (r) => setPilotFeedbackNote(r, note), 'Nota guardada.');
   },
   onEdit(review) {
+    if (entryBlocked) return;
     form.fill(findPilot(review.id));
   },
   onDelete(review) {
