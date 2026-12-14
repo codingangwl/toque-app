@@ -2,9 +2,12 @@
   "name": "Toque — Panel de reseñas",
   "short_name": "Toque",
   "description": "Alertas de reseñas ofensivas o sospechosas en Google Maps",
-  "lang": "es",
+  "lang": "es-CO",
+  "id": "/",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0F2E1D",
   "theme_color": "#0F2E1D",
   "icons": [
