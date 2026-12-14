@@ -1,3 +1,27 @@
+/* Self-hosted fonts (SIL Open Font License, see public/fonts/OFL-*.txt), latin subset only:
+   enough for Spanish. Each file is a variable font, so one file covers every weight we use. */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url('/fonts/fraunces-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Sora';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/sora-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin.woff2') format('woff2');
+}
+
 :root {
   --bg-deep: #0f2e1d;
   --bg-panel: #163825;

@@ -214,8 +214,9 @@ No es asesoría legal: es lo mínimo razonable para un piloto pequeño.
 - **Finalidad limitada.** Los datos solo se usan para evaluar Toque y mejorar el detector. No se
   publican ni se comparten, ni en grupos de WhatsApp ni con otros clientes.
 - **Seguridad.** El teléfono con clave o huella. Las copias, en una carpeta privada (no en una
-  carpeta compartida). Toque no tiene analítica, rastreadores ni servidor: el texto de las reseñas
-  nunca sale del teléfono, salvo cuando la dueña exporta o comparte un archivo.
+  carpeta compartida). Toque no tiene analítica, rastreadores ni servidor, y no hace peticiones a terceros
+  (ni siquiera para las fuentes, que vienen con la app). El texto de las reseñas nunca sale del
+  teléfono, salvo cuando la dueña exporta o comparte un archivo.
 - **Supresión al final.** Al terminar el piloto: **Borrar todos los datos** en el teléfono, y
   borra las copias y los CSV con texto que tengas. Conserva solo los CSV sin texto (métricas)
   si la dueña está de acuerdo.

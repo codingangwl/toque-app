@@ -50,7 +50,9 @@ is reference for a later phase only.
 - No real review data (text, names, notes) in the repo, tests, fixtures, logs, screenshots or
   commit messages. Test cases from pilot feedback must be rewritten as invented sentences first.
 - Exports (`toque-piloto-*.csv`, `toque-copia-*.json`) are gitignored; keep them outside the repo.
-- No analytics, trackers or network calls that include review text. CSV excludes text and notes
+- No analytics, trackers or network calls that include review text. The app makes no requests to
+  third parties at all: fonts are self-hosted in `public/fonts/` (OFL licenses next to them). Keep it
+  that way; don't add CDN links. CSV excludes text and notes
   unless "Incluir texto" is ticked, and never includes author names.
 
 ## Git

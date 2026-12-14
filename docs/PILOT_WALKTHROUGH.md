@@ -237,6 +237,19 @@ con el formato del arreglo `cases` de `detector.test.js`. `quote` escapa comilla
 invertidas para que el borrador sea JS válido. Nunca escribe archivos: el paso de reescribir sin
 datos reales lo hace siempre una persona.
 
+## Fuentes locales (public/fonts, src/style.css, src/sw.js)
+
+Antes las fuentes venían de Google Fonts: cada visita le contaba a Google la IP del teléfono. Ahora
+los tres archivos `.woff2` están en `public/fonts/` y `style.css` los declara con `@font-face`.
+Son fuentes **variables**: un solo archivo trae todos los grosores, por eso
+`font-weight: 400 700` es un rango. Solo incluyen el subconjunto latino, que alcanza para el
+español (ñ, tildes, ¿, ¡). `index.html` precarga Sora (`<link rel="preload">`), la fuente del
+texto, para que no se vea primero la fuente del sistema. Como están en `public/`, el plugin de
+`vite.config.js` las mete en la lista de precarga del service worker, y por eso `sw.js` ya no
+necesita una caché aparte para Google Fonts. Al activarse, la versión nueva borra la caché vieja
+`toque-fonts`. Las licencias OFL van al lado de las fuentes porque la licencia exige
+distribuirlas juntas.
+
 ## Las pruebas
 
 `schema.test.js`, `pilot.test.js` y `csv.test.js` siguen el estilo de `detector.test.js`:

@@ -3,8 +3,6 @@ const VERSION = '__VERSION__';
 const PRECACHE = self.__PRECACHE__;
 
 const CACHE = `toque-${VERSION}`;
-const FONTS_CACHE = 'toque-fonts';
-const FONT_ORIGINS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 // On a slow connection, show the saved copy after this long instead of a blank screen.
 const NETWORK_TIMEOUT_MS = 4000;
 
@@ -26,7 +24,8 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key.startsWith('toque-') && key !== CACHE && key !== FONTS_CACHE)
+            // Also removes 'toque-fonts', the old cache for Google Fonts (fonts are now precached).
+            .filter((key) => key.startsWith('toque-') && key !== CACHE)
             .map((key) => caches.delete(key))
         )
       )
@@ -64,17 +63,16 @@ function networkFirst(event, fallbackUrl) {
   })();
 }
 
-async function cacheFirst(event, cacheName) {
+async function cacheFirst(event) {
   const { request } = event;
   const cached = await caches.match(request);
   if (cached) return cached;
 
   try {
     const response = await fetch(request);
-    // Opaque = cross-origin font stylesheet loaded without CORS; its status can't be read.
-    if (response.ok || response.type === 'opaque') {
+    if (response.ok) {
       const copy = response.clone();
-      event.waitUntil(caches.open(cacheName).then((cache) => cache.put(request, copy)));
+      event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copy)));
     }
     return response;
   } catch {
@@ -87,13 +85,9 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  if (FONT_ORIGINS.includes(url.origin)) {
-    event.respondWith(cacheFirst(event, FONTS_CACHE));
-    return;
-  }
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') event.respondWith(networkFirst(event, '/index.html'));
   else if (url.pathname.startsWith('/data/')) event.respondWith(networkFirst(event));
-  else event.respondWith(cacheFirst(event, CACHE));
+  else event.respondWith(cacheFirst(event));
 });
