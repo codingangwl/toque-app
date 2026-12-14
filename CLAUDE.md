@@ -50,8 +50,8 @@ is reference for a later phase only.
 On iOS, a Safari tab and the installed app have separate storage (and Safari may evict tab data
 after 7 days), so in an iOS browser tab the pilot form and "Editar" are hidden behind an
 "Instala Toque primero…" notice (`src/platform.js`, decided once at startup in `main.js`).
-Android and desktop are never blocked. Testing override: open the page with `?navegador=1`
-(session-only, not linked in the UI).
+Android and desktop are never blocked. The guard has **no exceptions** (no testing override):
+iOS testing happens on production after merge, not on the protected preview.
 
 ## Privacy (non-negotiable)
 
@@ -66,7 +66,8 @@ Android and desktop are never blocked. Testing override: open the page with `?na
 ## Git
 
 - Work on a feature branch with small commits; push it so Vercel builds a preview.
-- Do **not** merge to `main` and do **not** force-push: Angell tests the preview and merges.
+- Do **not** merge to `main` and do **not** force-push: Angell tests the preview (desktop/Android)
+  and merges; iOS install testing happens on production after merge.
 - Don't touch Vercel settings or secrets.
 
 ## Out of scope for the pilot

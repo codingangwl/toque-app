@@ -157,9 +157,8 @@ prueban en Node (`platform.test.js`) con user agents de ejemplo.
 - **`isStandalone(...)`**: ¿se abrió desde el ícono? Los iOS viejos solo tienen
   `navigator.standalone`; los navegadores nuevos responden a la media query
   `(display-mode: standalone)`. Basta con que una diga que sí.
-- **`isEntryBlocked({ ios, standalone, override })`**: bloquea solo en iOS fuera de la app
-  instalada. `override` viene de `?navegador=1` (guardado en `sessionStorage`, que se borra al
-  cerrar la pestaña) para poder probar las previews de Vercel.
+- **`isEntryBlocked({ ios, standalone })`**: bloquea solo en iOS fuera de la app instalada, sin
+  excepciones. El aviso le dice a la dueña qué hacer: "Compartir → Agregar a inicio".
 
 En `main.js`, `entryBlocked` se calcula **una sola vez** al arrancar: la pestaña y el ícono son
 contextos distintos, así que no cambia mientras la app está abierta. Con eso `render()` oculta

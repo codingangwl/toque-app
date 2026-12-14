@@ -9,8 +9,8 @@ dueña cuando recibe una alerta?
 
 ## 1. Antes de la sesión
 
-- [ ] La versión del piloto está publicada y tú mismo la instalaste y probaste en un iPhone o
-      Android siguiendo la sección 2.
+- [ ] La versión del piloto está fusionada a `main` y publicada en producción, y tú mismo la
+      instalaste y probaste en un iPhone siguiendo la sección 2 (ver la sección 10).
 - [ ] La dueña aceptó participar y entiende qué se guarda y dónde (sección 8). Guarda constancia
       de su autorización: un mensaje escrito basta.
 - [ ] Tienes 3 o 4 reseñas reales de su perfil de Google Maps a mano para hacer la primera carga
@@ -37,9 +37,7 @@ desde el mismo lugar.
 > Por eso, en un iPhone o iPad, si Toque se abre en una pestaña normal muestra el aviso
 > "Instala Toque primero…" y **esconde el formulario** (y el botón Editar). Desde el ícono funciona
 > normal. En Android y en el computador no se bloquea nada.
->
-> El aviso dice "Añadir a pantalla de inicio"; en un iPhone en español de Latinoamérica la opción
-> del menú se llama **Agregar a inicio**. Es la misma.
+
 >
 > ⚠️ Safari puede borrar los datos de sitios web que no se abren en 7 días. Las apps agregadas
 > a inicio están protegidas de esa regla, otra razón para usar el ícono. Aun así, haz copias.
@@ -265,12 +263,19 @@ Cada "Falsa alarma" y cada "Debió alertar" es un caso de prueba en potencia par
 6. Commit con un mensaje que describa el patrón ("Detector: 'sapo' as an insult"), nunca la
    reseña real.
 
-## 10. Probar en un iPhone desde la preview (solo para ti)
+## 10. Probar en un iPhone (solo para ti)
 
-Las previews de Vercel piden iniciar sesión, y el ícono instalado no comparte la sesión de Safari,
-así que a veces no se puede probar desde el ícono. Para probar en una pestaña de Safari, abre la
-preview con **`?navegador=1`** al final de la URL: desbloquea el formulario solo en esa pestaña y
-solo mientras siga abierta. No lo uses con la dueña: los datos de esa pestaña no pasan al ícono.
+Las pruebas en iPhone se hacen **en producción, después de fusionar a `main`**, no en la preview.
+Las previews de Vercel piden iniciar sesión y la app instalada desde el ícono no comparte la
+sesión de Safari. Además, en una pestaña de Safari el formulario está bloqueado a propósito, sin
+excepciones.
+
+1. Revisa la preview en el computador o en Android (ahí no hay bloqueo) y fusiona a `main`.
+2. En el iPhone, abre https://toque-app.vercel.app en Safari: debe verse el aviso
+   "Instala Toque primero…" y no el formulario.
+3. Instálalo (sección 2), ábrelo desde el ícono y prueba: cargar, opinión con nota, editar,
+   borrar, exportar CSV, descargar y restaurar copia, borrar todos los datos.
+4. Al terminar, usa **Borrar todos los datos** para que el iPhone quede limpio para la dueña.
 
 ## 11. Problemas comunes
 
