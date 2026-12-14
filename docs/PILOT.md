@@ -34,6 +34,12 @@ desde el mismo lugar.
 
 > ⚠️ En iPhone, la app instalada y la pestaña de Safari guardan los datos **por separado**.
 > Si cargas reseñas en Safari, no van a aparecer en el ícono, y al revés. Usa **solo el ícono**.
+> Por eso, en un iPhone o iPad, si Toque se abre en una pestaña normal muestra el aviso
+> "Instala Toque primero…" y **esconde el formulario** (y el botón Editar). Desde el ícono funciona
+> normal. En Android y en el computador no se bloquea nada.
+>
+> El aviso dice "Añadir a pantalla de inicio"; en un iPhone en español de Latinoamérica la opción
+> del menú se llama **Agregar a inicio**. Es la misma.
 >
 > ⚠️ Safari puede borrar los datos de sitios web que no se abren en 7 días. Las apps agregadas
 > a inicio están protegidas de esa regla, otra razón para usar el ícono. Aun así, haz copias.
@@ -115,7 +121,10 @@ cambiar de teléfono o al desinstalar el ícono. Por eso:
 - Cada semana, en **Tus datos del piloto → Descargar copia**. En el teléfono se abre el menú de
   compartir: elige **Guardar en Archivos** (iPhone) o **Drive / Archivos** (Android), o
   envíatela a ti mismo.
-- Toque muestra un recordatorio si pasa más de una semana sin copia.
+- En el título del panel **Tus datos del piloto** (visible aunque esté cerrado) se lee
+  "Última copia: …" o "Sin copias todavía". Se pone dorado cuando toca hacer una copia.
+- Toque muestra un recordatorio arriba si pasa más de una semana sin copia (o, si nunca se ha
+  hecho una, desde el día siguiente a la primera reseña).
 - Para recuperar los datos: **Restaurar copia** y eliges el archivo `toque-copia-AAAA-MM-DD.json`.
   Ojo: **reemplaza** las reseñas que hay en el teléfono (pide confirmación y se puede deshacer).
 
@@ -256,10 +265,18 @@ Cada "Falsa alarma" y cada "Debió alertar" es un caso de prueba en potencia par
 6. Commit con un mensaje que describa el patrón ("Detector: 'sapo' as an insult"), nunca la
    reseña real.
 
-## 10. Problemas comunes
+## 10. Probar en un iPhone desde la preview (solo para ti)
+
+Las previews de Vercel piden iniciar sesión, y el ícono instalado no comparte la sesión de Safari,
+así que a veces no se puede probar desde el ícono. Para probar en una pestaña de Safari, abre la
+preview con **`?navegador=1`** al final de la URL: desbloquea el formulario solo en esa pestaña y
+solo mientras siga abierta. No lo uses con la dueña: los datos de esa pestaña no pasan al ícono.
+
+## 11. Problemas comunes
 
 | Síntoma | Qué hacer |
 |---|---|
+| Aviso "Instala Toque primero…" y no aparece el formulario | Toque está abierto en una pestaña de Safari. Instálalo (sección 2) y ábrelo desde el ícono. |
 | "No hay reseñas" en el ícono pero sí en Safari | Son almacenamientos distintos. Descarga una copia en Safari y restáurala en el ícono. |
 | Aviso "El teléfono no tiene espacio" | Descarga una copia ya. Libera espacio en el teléfono y vuelve a abrir Toque. |
 | Aviso "Este navegador no permite guardar datos" | Modo privado o datos de sitios bloqueados. Sal del modo privado. |

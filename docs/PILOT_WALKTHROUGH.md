@@ -144,6 +144,33 @@ En las pruebas se pasa una fecha fija, y así los resultados siempre son iguales
 - **`feedbackStats(reviews)`**: puros `filter` + `length`. Las proporciones devuelven `null`
   cuando el denominador es 0 (dividir entre 0 en JS da `NaN`, y eso no le sirve a nadie).
 
+## src/platform.js: ¿dónde está corriendo la app?
+
+Tres funciones puras. `main.js` lee `navigator` y `matchMedia` y les pasa los valores, así que se
+prueban en Node (`platform.test.js`) con user agents de ejemplo.
+
+- **`isIOSDevice({ userAgent, platform, maxTouchPoints })`**: busca "iPhone/iPad/iPod" en el
+  user agent. El truco es el iPad: desde iPadOS 13 se presenta como un Mac (`platform` igual a
+  `'MacIntel'`), pero un Mac no tiene pantalla táctil, así que `maxTouchPoints > 1` lo delata.
+  `main.js` le pasa `navigator` completo y la desestructuración en los parámetros toma solo esas
+  tres propiedades.
+- **`isStandalone(...)`**: ¿se abrió desde el ícono? Los iOS viejos solo tienen
+  `navigator.standalone`; los navegadores nuevos responden a la media query
+  `(display-mode: standalone)`. Basta con que una diga que sí.
+- **`isEntryBlocked({ ios, standalone, override })`**: bloquea solo en iOS fuera de la app
+  instalada. `override` viene de `?navegador=1` (guardado en `sessionStorage`, que se borra al
+  cerrar la pestaña) para poder probar las previews de Vercel.
+
+En `main.js`, `entryBlocked` se calcula **una sola vez** al arrancar: la pestaña y el ícono son
+contextos distintos, así que no cambia mientras la app está abierta. Con eso `render()` oculta
+el formulario, las tarjetas reciben `editable: false` (sin botón Editar) y `onSubmit`/`onEdit`
+salen temprano por si acaso.
+
+**`lastBackupText(lastBackupAt, formatDate)`** (en `pilot.js`) arma "Última copia: …" o
+"Sin copias todavía". Recibe la función que formatea la fecha como parámetro (*inyección de
+dependencias*): en la app es un `Intl.DateTimeFormat('es-CO')`, y en la prueba una función
+simple, para que el resultado no dependa del idioma de la máquina.
+
 ## src/csv.js: el CSV
 
 - **`csvCell(value)`** aplica dos reglas:
