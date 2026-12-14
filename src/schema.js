@@ -58,12 +58,17 @@ export function normalizeDemoStatuses(value) {
 
 // ---- Settings ----
 
-export const defaultSettings = () => ({ schemaVersion: SCHEMA_VERSION, mode: 'pilot' });
+// lastBackupAt: when the owner last downloaded a JSON backup, to remind them weekly.
+export const defaultSettings = () => ({ schemaVersion: SCHEMA_VERSION, mode: 'pilot', lastBackupAt: null });
 
 export function normalizeSettings(value) {
   const { status, value: envelope } = readEnvelope(value);
   if (status !== 'ok') return defaultSettings();
-  return { schemaVersion: SCHEMA_VERSION, mode: MODES.includes(envelope.mode) ? envelope.mode : 'pilot' };
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    mode: MODES.includes(envelope.mode) ? envelope.mode : 'pilot',
+    lastBackupAt: isIsoDate(envelope.lastBackupAt) ? envelope.lastBackupAt : null,
+  };
 }
 
 // ---- Pilot data ----

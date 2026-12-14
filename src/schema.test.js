@@ -61,6 +61,7 @@ test('settings default to pilot mode and reject unknown modes', () => {
   assert.equal(normalizeSettings(null).mode, 'pilot');
   assert.equal(normalizeSettings({ schemaVersion: SCHEMA_VERSION, mode: 'demo' }).mode, 'demo');
   assert.equal(normalizeSettings({ schemaVersion: SCHEMA_VERSION, mode: 'otro' }).mode, 'pilot');
+  assert.equal(normalizeSettings({ schemaVersion: SCHEMA_VERSION, lastBackupAt: 'ayer' }).lastBackupAt, null);
 });
 
 test('pilot data keeps valid reviews and drops invalid or duplicated ones', () => {

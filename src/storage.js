@@ -115,7 +115,11 @@ export function setRecord(id, record) {
 
 /** @returns {{ data: { schemaVersion: number, reviews: object[] }, dropped: number }} */
 export function loadPilot() {
-  return normalizePilotData(readVersioned(KEYS.pilot));
+  const raw = readVersioned(KEYS.pilot);
+  const result = normalizePilotData(raw);
+  // Some reviews couldn't be read: keep the original aside before the next save drops them.
+  if (result.dropped > 0 && readRaw(`${KEYS.pilot}:corrupt`) === null) writeRaw(`${KEYS.pilot}:corrupt`, raw);
+  return result;
 }
 
 export function savePilot(data) {
@@ -126,6 +130,17 @@ export function savePilot(data) {
 
 export const loadSettings = () => normalizeSettings(readVersioned(KEYS.settings));
 export const saveSettings = (settings) => writeRaw(KEYS.settings, { ...settings, schemaVersion: SCHEMA_VERSION });
+
+/** Raw copy of every key, so "Borrar todos los datos" can be undone for a few seconds. */
+export function snapshotAll() {
+  return Object.fromEntries(Object.values(KEYS).map((key) => [key, readRaw(key)]));
+}
+
+export function restoreSnapshot(snapshot) {
+  for (const [key, value] of Object.entries(snapshot)) {
+    if (value !== null) writeRaw(key, value);
+  }
+}
 
 /** "Borrar todos los datos": every key Toque owns, on this device. */
 export function clearAllData() {
